@@ -2,7 +2,7 @@
 ***
 
 ```C++
-Miro(byte *PWM_pins, byte *DIR_pins)
+Miro(byte *PWM_pins, byte *DIR_pins);
 Miro(byte *PWM_pins, byte *DIR_pins, byte *ENCODER_pins);
 ```
 Конструктор класса. Необходимо вызвать один раз перед началом работы с роботом. При использовании шасси с энкодеами в конфигурационном файле config.h необходимо раскомментировать строку #define ENCODERS_ON
