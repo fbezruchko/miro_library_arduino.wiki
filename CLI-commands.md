@@ -1,3 +1,7 @@
+`help' - вывести список всех команд CLI.
+
+***
+
 `miroget [option] ([index]) ([paramN])`
 
 `[option]`:
