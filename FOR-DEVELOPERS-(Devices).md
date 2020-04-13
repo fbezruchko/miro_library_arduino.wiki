@@ -2,23 +2,20 @@
 
 В программной модели робота MIRO все, что подключено к плате ARDUINO, помимо основного движительного комплекса и энкодеров, считается "устройством". К роботу могут быть подключены различные устройства - датчики, исполнительные механизмы, элементы индикации и пр. Рассмотрим на примере простого устройства (элемента светодиодной подсветки робота) программную модель устройств, подключаемых к роботу.
 
-Класс `MIROLed` описывает одно из устройств светодиодной подсветки робота:
+Класс `Led` описывает одно из устройств светодиодной подсветки робота:
 ```C++
-class MIROLed : virtual public Device {
+class Led : public Device {
 public:
-	void setParam(byte bnum, byte *pvalue);
-        void getParam(byte bnum, byte *pvalue);
-	
-	byte getPinsCount();
+	Led(uint8_t* pins, uint8_t pins_count);
+	~Led();
+	//void Init(uint8_t* pin, uint8_t pin_count = LED_PINS_COUNT);
 	char* getName();
-	byte getParamCount();
-	
-	void Init(byte pin);
-	void On(byte value);
-	void On();
-	void Off();
+	uint8_t getPinsCount();
+	uint8_t getParamCount();
+	void setParam(uint8_t pnum, uint8_t *pvalue);
+        void getParam(uint8_t pnum, uint8_t *pvalue);
 private:
-    byte value;
+        uint8_t _value;
 };
 ```
 Класс `Device` хранит параметры о подключении устройства и имеет единственный виртуальный метод `Sync()`:
