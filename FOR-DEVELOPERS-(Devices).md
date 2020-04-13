@@ -18,49 +18,56 @@ private:
         uint8_t _value;
 };
 ```
-Класс `Device` хранит параметры о подключении устройства и имеет единственный виртуальный метод `Sync()`:
+Виртуальный класс `Device` хранит параметры о подключении устройства и виртуальные методы, используемые как универсальный интерфейс управления любым устройством:
 
 ```C++
 class Device
 {
 public:
-	virtual void Sync();
-	virtual void setParam(byte pnum, byte *pvalue);
-        virtual void getParam(byte pnum, byte *pvalue);
-	virtual byte getPinsCount();
+	Device(uint8_t* pins, uint8_t pins_count);
+	~Device();
 	virtual char* getName();
-	virtual byte getParamCount();
+	virtual uint8_t getPinsCount();
+	virtual uint8_t getParamCount();
+	virtual void setParam(uint8_t pnum, uint8_t *pvalue);
+        virtual void getParam(uint8_t pnum, uint8_t *pvalue);
+	virtual void Sync();
+	uint8_t getPinNum(uint8_t pin_num);
+	uint8_t getPinType(uint8_t pin_num);
 
 protected:	
-	byte *pins[2]; //Массив пинов. Первый байт определяет номер пина, второй - тип (INPUT/OUTPUT)
+	uint8_t *_pins[2]; //Pins array. First int8_t - pin number, second int8_t - type of the pin (INPUT/OUTPUT)
 };
 ```
-Как можно заметить, класс `MIROLed` не содержит реализации метода `Sync()` - для этого устройства не нужно выполнять какие-либо операции на каждом шаге цикла `loop()`. Однако, классы других устройств могут содержать реализацию этого метода.
+Как можно заметить, класс `Led` не содержит реализации метода `Sync()` - для этого устройства не нужно выполнять какие-либо операции на каждом шаге цикла `loop()`. Однако, классы других устройств могут содержать реализацию этого метода.
 
-Метод `Init()` класса `Led` настраивает пины платы ARDUINO для устройства:
+Конструктор класса `Led` настраивает пины платы ARDUINO для устройства:
 
 ```C++
 #define NUM 0
 #define TYPE 1
 
-void MIROLed::Init(byte pin)
+const char _const_dev_name[] = "LED";
+const uint8_t default_pins[] = {13};
+
+Led::Led(uint8_t* pins, uint8_t pins_count = LED_PINS_COUNT) : Device(pins, pins_count)
 {
-	this->pins[NUM] = malloc(LED_PINS_COUNT);
-	this->pins[TYPE] = malloc(LED_PINS_COUNT);
-	this->pins[NUM][0] = pin;
-	this->pins[TYPE][0] = OUTPUT;
-	pinMode(pin, OUTPUT);
+	this->_pins[TYPE][0] = OUTPUT;
+	pinMode(this->_pins[NUM][0], OUTPUT);
+	this->_value = analogRead(this->_pins[NUM][0]);
 }
 ```
 
-Метод `Init()` каждого устройства должны вызываться отдельно в функции `setup()` скетча ARDUINO. Это может показаться не очень удобным, тем не менее, такое решение позволяет разработчикам легко интегрировать в API свое устройство, просто добавляя в библиотеку файлы, содержащие реализацию класса устройства. В отличие от метода `Sync()`, для инициализации устройств методом `Init()` может потребоваться передача в него различных параметров.
+При этом, конструктор класса явно вызывает конструктор родительского класса `Device`.
 
 Методы `getParam()` и `setParam()` служат для получения и установки значений параметра устройства. У каждого устройства может быть свой набор параметров.
 
 Метод `getParamCount()` возвращает число параметров, поддерживаемых устройством.
 
-Метод `getName()` возвращает сокращенное имя типа устройства. Например, для устройства класса MIROLed этот метод вернет "LED". Эта строка определена в файле реализации класса MIROLed.cpp:
+Метод `getName()` возвращает сокращенное имя типа устройства. Например, для устройства класса Led этот метод вернет "LED". Эта строка определена в файле реализации класса Led.cpp:
 
 ```C++
 const char _const_dev_name[] = "LED";
 ```
+
+В программной модели устройств используется патерн проектирования "Фабрика".
